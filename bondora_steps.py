@@ -1,6 +1,4 @@
-"""Предобработка портфеля Bondora для одной задачи: дефолт по полям заявки.
-
-Статистики внутри фолда. Поля после выдачи и скоринг самой площадки в модель не входят.
+"""Предобработка портфеля Bondora для задачи: дефолт по полям заявки.
 """
 
 from __future__ import annotations
@@ -20,8 +18,6 @@ KAGGLE_URL = "https://www.kaggle.com/datasets/sid321axn/bondora-peer-to-peer-len
 RANDOM_STATE = 42
 SAMPLE_SIZE = 40_000
 
-# Поля после выдачи, идентификаторы и собственный скоринг Bondora.
-# Их нет во входах моделей: по ним ответ уже виден или это чужая модель.
 LEAKAGE_COLUMNS = [
     "ReportAsOfEOD",
     "LoanId",
@@ -249,7 +245,6 @@ FEATURE_RU = {
 
 
 def columns_for(task: str) -> list[str]:
-    """Входы модели. Суммы, которых на заявке ещё нет, в список не попадают."""
     numeric = list(SHARED_NUMERIC)
     if task == "default":
         numeric += ["AppliedAmount", "Amount", "MonthlyPayment"]
@@ -336,7 +331,7 @@ def _map_codes(series: pd.Series, labels: dict[int, str], unknown: set[int]) -> 
 
 
 def fix_errors(frame: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
-    """Исправляет коды вне справочника. Пороги здесь из описания полей, не из квантилей выборки."""
+    """Исправляет коды вне справочника."""
     data = frame.copy()
     report: dict[str, int] = {}
 
@@ -530,7 +525,7 @@ class QuantileClipper(BaseEstimator, TransformerMixin):
 
 
 class QuantileBinner(BaseEstimator, TransformerMixin):
-    """Квартили дохода и запроса. Границы считаются на обучающем фолде."""
+    """Квартили дохода и запроса."""
 
     def __init__(self, cols=None, n_bins=4):
         self.cols = cols
@@ -599,7 +594,7 @@ class RareGrouper(BaseEstimator, TransformerMixin):
 
 
 class GaussianNoiseAugmenter(BaseEstimator):
-    """Сдвигает денежные поля на шум. Только fit_resample, на проверке шага нет."""
+    """Сдвигает денежные поля на шум."""
 
     def __init__(self, cols=None, noise=0.02, random_state=42):
         self.cols = cols
@@ -626,10 +621,7 @@ class GaussianNoiseAugmenter(BaseEstimator):
 
 
 def make_model_pipeline(task: str, estimator) -> ImbPipeline:
-    """Шум, квантили, бинны и one-hot учатся внутри фолда. Тест туда не входит.
-
-    Ресэмплинг только у классификатора и только на строках, на которых модель учится.
-    """
+    """Собирает пайплайн модели."""
     prep = ColumnTransformer(
         transformers=[
             (
