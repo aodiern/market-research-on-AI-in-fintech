@@ -1,0 +1,26 @@
+column,description,type
+transaction_id,Unique transaction identifier,ID
+transaction_timestamp,Transaction time,Datetime
+customer_id,Foreign key to customers.csv,ID
+merchant_id,Foreign key to merchants.csv,ID
+amount_usd,Transaction amount in USD,Numeric
+merchant_category,Merchant business category,Categorical
+customer_region,Customer broad region,Categorical
+customer_segment,"New, Regular, Loyal, or Premium",Categorical
+customer_age,Simulated customer age,Numeric
+account_tenure_months,Months since account creation,Numeric
+payment_method,Payment instrument category,Categorical
+device_type,Device used,Categorical
+sales_channel,"Web, App, or In-store",Categorical
+shipping_method,Fulfilment method,Categorical
+distance_from_billing_km,Simulated distance from billing location,Numeric
+ip_address_mismatch,1 indicates IP/billing mismatch signal,Binary
+international_transaction,1 indicates international transaction,Binary
+failed_payment_attempts_24h,Failed attempts in prior 24 hours,Numeric
+transactions_last_24h,Transaction count in prior 24 hours,Numeric
+previous_chargebacks,Simulated previous chargeback count,Numeric
+promotion_used,1 indicates promotion applied,Binary
+delivery_days,Simulated delivery duration; 0 for digital goods,Numeric
+discount_percent,Applied discount percentage,Numeric
+customer_satisfaction,Simulated satisfaction score from 1 to 5,Numeric
+is_fraud,"Simulated fraud target; 1 fraud, 0 legitimate",Binary target
